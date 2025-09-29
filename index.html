@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Notfallinfo — Muster</title>
+  <meta name="description" content="Kurzinfo für Rettungskräfte und Helfer: Name, Allergien, Medikamente, Notfallkontakte">
+  <style>
+    :root{--bg:#f7fafc;--card:#ffffff;--accent:#0b7285;--muted:#6b7280}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#111;background:var(--bg)}
+    .wrap{max-width:760px;margin:28px auto;padding:18px}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 6px 20px rgba(12,12,16,0.06);padding:18px}
+    header{display:flex;gap:12px;align-items:center}
+    .avatar{width:86px;height:86px;border-radius:10px;background:linear-gradient(135deg,#e6f7fb,#ffffff);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);font-size:22px}
+    h1{margin:0;font-size:20px}
+    .subtitle{color:var(--muted);font-size:13px}
+    dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+    dt{font-weight:700;font-size:13px}
+    dd{margin:0;color:#111}
+    .full{grid-column:1/-1}
+    .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    button, a.btn, select.lang{background:var(--accent);color:white;border:0;padding:10px 12px;border-radius:10px;text-decoration:none;cursor:pointer;font-weight:600}
+    button.ghost{background:transparent;color:var(--accent);border:1px solid rgba(11,114,133,0.12)}
+    .muted{color:var(--muted);font-size:13px}
+    footer{margin-top:12px;font-size:13px;color:var(--muted)}
+    form.edit{display:none;margin-top:12px;background:#fff;border-radius:8px;padding:12px;border:1px solid #eef4f6}
+    form.edit label{display:block;font-weight:600;margin-top:8px;font-size:13px}
+    form.edit input, form.edit textarea, form.edit select{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef0;margin-top:6px}
+    .tools{display:flex;gap:8px;align-items:center;margin-top:10px}
+    @media (max-width:640px){dl{grid-template-columns:1fr} .avatar{width:72px;height:72px}}
+    .password-modal {position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;display:none;justify-content:center;align-items:center;}
+    .password-content {background:white;padding:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.2);text-align:center;}
+    #organdonor{font-weight:700;color:#ff0000;}
+    #organdonor.yes{color:var(--accent);}
+  </style>
+</head>
+<body>
+<main class="wrap card" role="main">
+  <header>
+    <div class="avatar" id="avatar" aria-hidden="true">MM</div>
+    <div style="flex:1">
+      <h1 id="name">Max Mustermann</h1>
+      <div class="subtitle" id="subtitle">Geb.: <span id="dob">01.01.1970</span> · Blutgruppe: <strong id="blood">A+</strong></div>
+    </div>
+    <select id="lang" class="lang">
+      <option value="de">Deutsch</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <dl aria-label="Wichtige Notfallinformationen">
+    <div><dt data-de="Organspender" data-en="Organ Donor">Organspender</dt><dd id="organdonor" class="yes">Ja (Ausweis vorhanden)</dd></div>
+    <div><dt data-de="Adresse" data-en="Address">Adresse</dt><dd id="address">Musterstraße 1, 12345 Musterstadt</dd></div>
+    <div><dt data-de="Allergien" data-en="Allergies">Allergien</dt><dd id="allergies">Penicillin</dd></div>
+    <div><dt data-de="Wichtige Erkrankungen" data-en="Conditions">Wichtige Erkrankungen</dt><dd id="conditions">Asthma bronchiale</dd></div>
+    <div class="full"><dt data-de="Medikamente / Dosierung" data-en="Medication / Dosage">Medikamente / Dosierung</dt><dd id="meds">Salbutamol Spray bei Bedarf</dd></div>
+    <div><dt data-de="Notfallkontakt (1)" data-en="Emergency Contact (1)">Notfallkontakt (1)</dt><dd id="em1">Ehefrau Erika Mustermann — Tel: <a id="em1-link" href="tel:+491711234567">+49 171 1234567</a></dd></div>
+    <div><dt data-de="Notfallkontakt (2)" data-en="Emergency Contact (2)">Notfallkontakt (2)</dt><dd id="em2">Bruder Hans Mustermann — Tel: <a id="em2-link" href="tel:+491512345678">+49 151 2345678</a></dd></div>
+    <div class="full"><dt data-de="Weitere Hinweise" data-en="Additional Notes">Weitere Hinweise</dt><dd id="notes">Trägt Hörgerät links</dd></div>
+  </dl>
+  <div class="actions" role="group" aria-label="Aktionen">
+    <a class="btn" id="call-em1" href="tel:+491711234567">Anrufen: Kontakt 1</a>
+    <a class="btn" id="call-em2" href="tel:+491512345678">Anrufen: Kontakt 2</a>
+    <button class="ghost" id="show-vcard">vCard herunterladen</button>
+    <button class="ghost" id="print">Drucken</button>
+    <button id="edit-btn" class="ghost">Bearbeiten</button>
+  </div>
+
+  <!-- Bearbeitungsformular -->
+  <form id="edit-form" class="edit">
+    <label>Name <input type="text" name="name"></label>
+    <label>Geburtsdatum <input type="text" name="dob"></label>
+    <label>Adresse <input type="text" name="address"></label>
+    <label>Organspender
+      <select name="organdonor">
+        <option value="Ja (Ausweis vorhanden)">Ja (Ausweis vorhanden)</option>
+        <option value="Nein">Nein</option>
+      </select>
+    </label>
+    <label>Blutgruppe <input type="text" name="blood"></label>
+    <label>Allergien <textarea name="allergies"></textarea></label>
+    <label>Wichtige Erkrankungen <textarea name="conditions"></textarea></label>
+    <label>Medikamente <textarea name="meds"></textarea></label>
+    <label>Notfallkontakt (1) <input type="text" name="em1"></label>
+    <label>Notfallkontakt (2) <input type="text" name="em2"></label>
+    <label>Weitere Hinweise <textarea name="notes"></textarea></label>
+    <div class="tools">
+      <button type="submit">Speichern</button>
+      <button type="button" id="cancel">Abbrechen</button>
+    </div>
+  </form>
+</main>
+
+<div class="password-modal" id="passwordModal">
+  <div class="password-content">
+    <h3>Daten sind verschlüsselt</h3>
+    <p>Bitte geben Sie den <strong>Zahlencode</strong> ein, um die Notfallinformationen anzuzeigen.</p>
+    <input type="password" id="prompt-password" placeholder="Passwort eingeben" inputmode="numeric" pattern="[0-9]*" required>
+    <button id="decryptButton" style="margin-top: 10px;">Daten entschlüsseln</button>
+    <div id="decrypt-error" style="color:red; margin-top:10px;"></div>
+  </div>
+</div>
+
+<script>
+const defaultData = {
+  name: 'Max Mustermann',
+  dob: '01.01.1970',
+  address: 'Musterstraße 1, 12345 Musterstadt',
+  organdonor: 'Ja (Ausweis vorhanden)',
+  blood: 'A+',
+  allergies: 'Penicillin',
+  conditions: 'Asthma bronchiale',
+  meds: 'Salbutamol Spray bei Bedarf',
+  em1: 'Ehefrau Erika Mustermann — Tel: +491711234567',
+  em2: 'Bruder Hans Mustermann — Tel: +491512345678',
+  notes: 'Trägt Hörgerät links'
+};
+
+const texts = {
+  de:{subtitle:(d)=>`Geb.: ${d.dob} · Blutgruppe: ${d.blood}`, call:'Anrufen: Kontakt 1', call2:'Anrufen: Kontakt 2', vcard:'vCard herunterladen', print:'Drucken'},
+  en:{subtitle:(d)=>`DOB: ${d.dob} · Blood type: ${d.blood}`, call:'Call: Contact 1', call2:'Call: Contact 2', vcard:'Download vCard', print:'Print'}
+};
+
+function applyLang(l, data){
+  document.querySelectorAll('dt').forEach(dt=>{if(dt.dataset[l]) dt.textContent=dt.dataset[l];});
+  document.getElementById('subtitle').textContent=texts[l].subtitle(data);
+  document.getElementById('call-em1').textContent=texts[l].call;
+  document.getElementById('call-em2').textContent=texts[l].call2;
+  document.getElementById('show-vcard').textContent=texts[l].vcard;
+  document.getElementById('print').textContent=texts[l].print;
+}
+document.getElementById('lang').addEventListener('change', e=>{
+  applyLang(e.target.value, getCurrentData());
+});
+
+function formatContact(elId, contactString) {
+  const match = contactString.match(/(.*?)\s+—\s+Tel:\s*([+0-9\s]+)/);
+  if (match) {
+    const name = match[1].trim();
+    const tel = match[2].trim().replace(/\s/g, '');
+    return `${name} — Tel: <a id="${elId}-link" href="tel:${tel}">${match[2].trim()}</a>`;
+  }
+  return contactString;
+}
+
+function updateView(data){
+  document.getElementById('name').textContent = data.name;
+  document.getElementById('avatar').textContent = (data.name.split(' ').map(n=>n[0]).join('')||'MM').toUpperCase().substring(0,2);
+  document.getElementById('dob').textContent = data.dob;
+  document.getElementById('address').textContent = data.address;
+  const donorEl = document.getElementById('organdonor');
+  donorEl.textContent = data.organdonor;
+  donorEl.className = data.organdonor.startsWith('Ja')?'yes':'no';
+  document.getElementById('blood').textContent = data.blood;
+  document.getElementById('allergies').textContent = data.allergies;
+  document.getElementById('conditions').textContent = data.conditions;
+  document.getElementById('meds').textContent = data.meds;
+  document.getElementById('em1').innerHTML = formatContact('em1', data.em1);
+  document.getElementById('em2').innerHTML = formatContact('em2', data.em2);
+  document.getElementById('notes').textContent = data.notes;
+  applyLang(document.getElementById('lang').value, data);
+}
+
+function getCurrentData(){return JSON.parse(localStorage.getItem('notfallData')) || defaultData;}
+function saveLocalData(data){localStorage.setItem('notfallData', JSON.stringify(data));}
+function fillForm(data){const form=document.getElementById('edit-form');for(let key in data){if(form.elements[key]) form.elements[key].value=data[key];}}
+
+document.getElementById('edit-btn').addEventListener('click', ()=>{fillForm(getCurrentData());document.getElementById('edit-form').style.display='block';});
+document.getElementById('cancel').addEventListener('click', ()=>{document.getElementById('edit-form').style.display='none';});
+document.getElementById('edit-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const form=e.target;const newData={};
+  for(let key in defaultData){if(form.elements[key]) newData[key]=form.elements[key].value;}
+  saveLocalData(newData);updateView(newData);form.style.display='none';
+});
+
+document.getElementById('show-vcard').addEventListener('click', ()=>{
+  const d=getCurrentData();
+  const vcard=`BEGIN:VCARD\nVERSION:3.0\nN:${d.name};;;;\nFN:${d.name}\nADR;TYPE=home:;;${d.address};;;;\nTEL;TYPE=cell:${d.em1}\nTEL;TYPE=cell:${d.em2}\nNOTE:${d.allergies}, ${d.conditions}, ${d.meds}, ${d.notes}\nEND:VCARD`;
+  const blob=new Blob([vcard],{type:"text/vcard"});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download="notfallinfo.vcf";a.click();
+});
+
+document.getElementById('print').addEventListener('click', ()=>window.print());
+
+document.getElementById('decryptButton').addEventListener('click', ()=>{
+  const pwd=document.getElementById('prompt-password').value;
+  if(pwd==="1234"){document.getElementById('passwordModal').style.display='none';}
+  else{document.getElementById('decrypt-error').textContent="Falsches Passwort";document.getElementById('prompt-password').value="";}
+});
+
+updateView(getCurrentData());
+</script>
+</body>
+</html>
